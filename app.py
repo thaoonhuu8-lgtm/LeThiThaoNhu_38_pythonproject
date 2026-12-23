@@ -16,9 +16,9 @@ data = {
         "An", "Binh", "Chi", "Dung", "Ha",
         "Lan", "Minh", "Nam", "Phuc", "Trang"
     ],
-    "Chuyen_can": [9, 8, 10, 7, 9, 8, 10, 7, 8, 9],
-    "Giua_Ky": [8, 7, 9, 8, 8, 7, 9, 8, 7, 10],
-    "Cuoi_Ky": [9, 8, 8, 9, 7, 8, 9, 7, 9, 9]
+    "Chuyen_can": [8, 9, 9.5, 9.5, 8, 5, 9.6, 8.5, 9.5, 9.0],
+    "Giua_Ky": [7.5, 8, 8.5, 9, 7, 4, 8, 4.5, 7.5, 9],
+    "Cuoi_Ky": [7.8, 8.2, 8.8, 9.2, 6.8, 4, 8.6, 4.2, 7.2, 9.4]
 }
 
 df = pd.DataFrame(data)
@@ -51,8 +51,8 @@ bang_diem = df.rename(columns={
     "Chuyen_can": "Chuyên cần",
     "Giua_Ky": "Giữa kỳ",
     "Cuoi_Ky": "Cuối kỳ",
-    "Xep_loai": "Xếp loại",
-    "Tong_ket": "Tổng kết"
+    "Tong_ket": "Tổng kết",
+    "Xep_loai": "Xếp loại"
 })
 
 st.dataframe(
@@ -65,8 +65,12 @@ st.dataframe(
 st.subheader("2. Thống kê lớp học")
 
 diem_tb = df["Tong_ket"].mean()
-sv_max = df.loc[df["Tong_ket"].idxmax()]
-sv_min = df.loc[df["Tong_ket"].idxmin()]
+diem_cao_nhat = df["Tong_ket"].max()
+diem_thap_nhat = df["Tong_ket"].min()
+
+sv_max = df[df["Tong_ket"] == diem_cao_nhat]
+sv_min = df[df["Tong_ket"] == diem_thap_nhat]
+
 so_dat = int((df["Tong_ket"] >= 5.0).sum())
 
 c1, c2 = st.columns(2)
@@ -75,13 +79,15 @@ c1.metric("Điểm trung bình lớp", f"{diem_tb:.2f}")
 c2.metric("Số sinh viên đạt (≥ 5.0)", f"{so_dat}/10")
 
 st.write(
-    f"**Sinh viên điểm cao nhất:** "
-    f"{sv_max['Ho_va_ten']} ({sv_max['Tong_ket']} điểm)"
+    "**Sinh viên điểm cao nhất:** "
+    + ", ".join(sv_max["Ho_va_ten"].tolist())
+    + f" ({diem_cao_nhat:.1f} điểm)"
 )
 
 st.write(
-    f"**Sinh viên điểm thấp nhất:** "
-    f"{sv_min['Ho_va_ten']} ({sv_min['Tong_ket']} điểm)"
+    "**Sinh viên điểm thấp nhất:** "
+    + ", ".join(sv_min["Ho_va_ten"].tolist())
+    + f" ({diem_thap_nhat:.1f} điểm)"
 )
 
 # 6. TRA CỨU ĐIỂM TỪNG SINH VIÊN
@@ -97,10 +103,12 @@ sv = df[df["Ho_va_ten"] == chon_sv].iloc[0]
 st.write("**Họ và tên:**", sv["Ho_va_ten"])
 
 c1, c2 = st.columns(2)
+
 c1.metric("Chuyên cần", f"{sv['Chuyen_can']:.1f}")
 c2.metric("Giữa kỳ", f"{sv['Giua_Ky']:.1f}")
 
 c3, c4 = st.columns(2)
+
 c3.metric("Cuối kỳ", f"{sv['Cuoi_Ky']:.1f}")
 c4.metric("Tổng kết", f"{sv['Tong_ket']:.1f}")
 
@@ -118,14 +126,15 @@ bars = ax.barh(
 )
 
 ax.set_title(
-    "BIỂU ĐỒ ĐIỂM TỔNG KẾT CỦA 10 SINH VIÊN",
+    "DIEM TONG KET CUA 10 SINH VIEN",
     fontsize=14,
     fontweight="bold"
 )
 
-ax.set_xlabel("Điểm tổng kết")
-ax.set_ylabel("Tên sinh viên")
+ax.set_xlabel("Diem tong ket")
+ax.set_ylabel("Ho va ten")
 ax.set_xlim(0, 10)
+
 for bar, diem in zip(bars, df["Tong_ket"]):
     ax.text(
         diem + 0.1,
