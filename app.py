@@ -95,5 +95,4 @@ st.pyplot(fig, use_container_width=True)
 plt.close(fig)
 
 # 9. Thông tin người tạo ứng dụng
-
-  
+st.caption("Người tạo: Lê Thị Thảo Như - MSSV: 044308001995 - Lớp: AI79")
