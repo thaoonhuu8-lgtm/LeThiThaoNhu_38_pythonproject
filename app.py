@@ -13,8 +13,16 @@ st.title("QUẢN LÝ ĐIỂM SINH VIÊN")
 # 1. TẠO DỮ LIỆU SINH VIÊN
 data = {
     "Ho_va_ten": [
-        "An", "Binh", "Chi", "Dung", "Ha",
-        "Lan", "Minh", "Nam", "Phuc", "Trang"
+        "Nguyễn Văn An",
+        "Lê Thanh Bình",
+        "Trần Thị Chi",
+        "Nguyễn Thanh Dũng",
+        "Lê Khánh Hà",
+        "Lê Thị Lan",
+        "Nguyễn Nhật Minh",
+        "Trần Hoài Nam",
+        "Lê Văn Phúc",
+        "Trần Thị Trang"
     ],
     "Chuyen_can": [8, 9, 9.5, 9.5, 8, 5, 9.6, 8.5, 9.5, 9.0],
     "Giua_Ky": [7.5, 8, 8.5, 9, 7, 4, 8, 4.5, 7.5, 9],
@@ -47,7 +55,7 @@ df["Xep_loai"] = df["Tong_ket"].apply(xep_loai)
 st.subheader("1. Bảng điểm sinh viên")
 
 bang_diem = df.rename(columns={
-    "Ho_va_ten": "Họ tên",
+    "Ho_va_ten": "Họ và tên",
     "Chuyen_can": "Chuyên cần",
     "Giua_Ky": "Giữa kỳ",
     "Cuoi_Ky": "Cuối kỳ",
@@ -117,7 +125,7 @@ st.write(f"**Xếp loại:** {sv['Xep_loai']}")
 # 7. BIỂU ĐỒ ĐIỂM TỔNG KẾT
 st.subheader("4. Biểu đồ điểm tổng kết")
 
-fig, ax = plt.subplots(figsize=(10, 5))
+fig, ax = plt.subplots(figsize=(10, 6))
 
 bars = ax.barh(
     df["Ho_va_ten"],
