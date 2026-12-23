@@ -139,7 +139,8 @@ st.pyplot(fig)
 
 # 8. THÔNG TIN NGƯỜI TẠO
 st.markdown("---")
-
-st.caption("Thực hiện bởi: Lê Thị Thảo Như")
-st.caption("MSSV: 044308001995")
-st.caption("Lớp: AI79")
+st.caption(
+    "Thực hiện bởi: Lê Thị Thảo Như | "
+    "MSSV: 044308001995 | "
+    "Lớp: AI79"
+)
