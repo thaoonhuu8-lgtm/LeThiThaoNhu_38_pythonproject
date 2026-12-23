@@ -2,13 +2,20 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# 1. Tiêu đề Web App
+# CẤU HÌNH TRANG
+st.set_page_config(
+    page_title="QUẢN LÝ ĐIỂM SINH VIÊN",
+    layout="wide"
+)
+
 st.title("QUẢN LÝ ĐIỂM SINH VIÊN")
 
-# 2. Tạo DataFrame
+# 1. TẠO DỮ LIỆU SINH VIÊN
 data = {
-    "Ho_va_ten": ["An", "Binh", "Chi", "Dung", "Ha",
-                  "Lan", "Minh", "Nam", "Phuc", "Trang"],
+    "Ho_va_ten": [
+        "An", "Binh", "Chi", "Dung", "Ha",
+        "Lan", "Minh", "Nam", "Phuc", "Trang"
+    ],
     "Chuyen_can": [9, 8, 10, 7, 9, 8, 10, 7, 8, 9],
     "Giua_Ky": [8, 7, 9, 8, 8, 7, 9, 8, 7, 10],
     "Cuoi_Ky": [9, 8, 8, 9, 7, 8, 9, 7, 9, 9]
@@ -16,14 +23,14 @@ data = {
 
 df = pd.DataFrame(data)
 
-# 3. Tính điểm tổng kết
+# 2. TÍNH ĐIỂM TỔNG KẾT
 df["Tong_ket"] = (
     0.2 * df["Chuyen_can"]
     + 0.3 * df["Giua_Ky"]
     + 0.5 * df["Cuoi_Ky"]
 ).round(1)
 
-# 4. Xếp loại sinh viên
+# 3. XẾP LOẠI SINH VIÊN
 def xep_loai(diem):
     if diem >= 8.5:
         return "Giỏi"
@@ -36,72 +43,103 @@ def xep_loai(diem):
 
 df["Xep_loai"] = df["Tong_ket"].apply(xep_loai)
 
-# 5. Hiển thị bảng điểm
-st.subheader("BẢNG ĐIỂM SINH VIÊN")
+# 4. BẢNG ĐIỂM SINH VIÊN
+st.subheader("1. Bảng điểm sinh viên")
 
 bang_diem = df.rename(columns={
     "Ho_va_ten": "Họ tên",
     "Chuyen_can": "Chuyên cần",
     "Giua_Ky": "Giữa kỳ",
     "Cuoi_Ky": "Cuối kỳ",
-    "Tong_ket": "Tổng kết",
-    "Xep_loai": "Xếp loại"
+    "Xep_loai": "Xếp loại",
+    "Tong_ket": "Tổng kết"
 })
 
-st.dataframe(bang_diem, use_container_width=True)
+st.dataframe(
+    bang_diem,
+    use_container_width=True,
+    hide_index=True
+)
 
-# 6. Thống kê kết quả
-st.subheader("THỐNG KÊ KẾT QUẢ")
+# 5. THỐNG KÊ LỚP HỌC
+st.subheader("2. Thống kê lớp học")
 
 diem_tb = df["Tong_ket"].mean()
-sv_cao_nhat = df.loc[df["Tong_ket"].idxmax()]
-sv_thap_nhat = df.loc[df["Tong_ket"].idxmin()]
-so_sv_dat = (df["Tong_ket"] >= 5).sum()
+sv_max = df.loc[df["Tong_ket"].idxmax()]
+sv_min = df.loc[df["Tong_ket"].idxmin()]
+so_dat = int((df["Tong_ket"] >= 5.0).sum())
 
-st.write(f"Điểm trung bình của lớp: {diem_tb:.2f}")
+c1, c2 = st.columns(2)
+
+c1.metric("Điểm trung bình lớp", f"{diem_tb:.2f}")
+c2.metric("Số sinh viên đạt (≥ 5.0)", f"{so_dat}/10")
+
 st.write(
-    f"Sinh viên cao nhất: {sv_cao_nhat['Ho_va_ten']} "
-    f"({sv_cao_nhat['Tong_ket']})"
+    f"**Sinh viên điểm cao nhất:** "
+    f"{sv_max['Ho_va_ten']} ({sv_max['Tong_ket']} điểm)"
 )
+
 st.write(
-    f"Sinh viên thấp nhất: {sv_thap_nhat['Ho_va_ten']} "
-    f"({sv_thap_nhat['Tong_ket']})"
+    f"**Sinh viên điểm thấp nhất:** "
+    f"{sv_min['Ho_va_ten']} ({sv_min['Tong_ket']} điểm)"
 )
-st.write(f"Số sinh viên đạt: {so_sv_dat}")
 
-# 7. Chọn sinh viên bằng Selectbox
-st.subheader("TRA CỨU ĐIỂM SINH VIÊN")
+# 6. TRA CỨU ĐIỂM TỪNG SINH VIÊN
+st.subheader("3. Tra cứu điểm từng sinh viên")
 
-ten_sv = st.selectbox(
+chon_sv = st.selectbox(
     "Chọn sinh viên:",
-    df["Ho_va_ten"]
+    df["Ho_va_ten"].tolist()
 )
 
-sv = df[df["Ho_va_ten"] == ten_sv].iloc[0]
+sv = df[df["Ho_va_ten"] == chon_sv].iloc[0]
 
-st.write(f"Họ tên: {sv['Ho_va_ten']}")
-st.write(f"Điểm chuyên cần: {sv['Chuyen_can']}")
-st.write(f"Điểm giữa kỳ: {sv['Giua_Ky']}")
-st.write(f"Điểm cuối kỳ: {sv['Cuoi_Ky']}")
-st.write(f"Điểm tổng kết: {sv['Tong_ket']}")
-st.write(f"Xếp loại: {sv['Xep_loai']}")
+st.write("**Họ và tên:**", sv["Ho_va_ten"])
 
-# 8. Biểu đồ điểm tổng kết
-st.subheader("BIỂU ĐỒ ĐIỂM TỔNG KẾT")
+c1, c2 = st.columns(2)
+c1.metric("Chuyên cần", f"{sv['Chuyen_can']:.1f}")
+c2.metric("Giữa kỳ", f"{sv['Giua_Ky']:.1f}")
+
+c3, c4 = st.columns(2)
+c3.metric("Cuối kỳ", f"{sv['Cuoi_Ky']:.1f}")
+c4.metric("Tổng kết", f"{sv['Tong_ket']:.1f}")
+
+st.write(f"**Xếp loại:** {sv['Xep_loai']}")
+
+# 7. BIỂU ĐỒ ĐIỂM TỔNG KẾT
+st.subheader("4. Biểu đồ điểm tổng kết")
 
 fig, ax = plt.subplots(figsize=(10, 5))
 
-ax.bar(df["Ho_va_ten"], df["Tong_ket"])
+bars = ax.barh(
+    df["Ho_va_ten"],
+    df["Tong_ket"],
+    color="#4A90E2"
+)
 
-ax.set_title("ĐIỂM TỔNG KẾT CỦA 10 SINH VIÊN")
-ax.set_xlabel("Họ và tên sinh viên")
-ax.set_ylabel("Điểm tổng kết")
-ax.set_ylim(0, 10)
+ax.set_title(
+    "BIỂU ĐỒ ĐIỂM TỔNG KẾT CỦA 10 SINH VIÊN",
+    fontsize=14,
+    fontweight="bold"
+)
 
-plt.xticks(rotation=45)
+ax.set_xlabel("Điểm tổng kết")
+ax.set_ylabel("Tên sinh viên")
+ax.set_xlim(0, 10)
+for bar, diem in zip(bars, df["Tong_ket"]):
+    ax.text(
+        diem + 0.1,
+        bar.get_y() + bar.get_height() / 2,
+        f"{diem:.1f}",
+        va="center"
+    )
+
 plt.tight_layout()
-
 st.pyplot(fig)
 
-# 9. Thông tin người tạo ứng dụng
-st.caption("Người tạo: Lê Thị Thảo Như - MSSV: 044308001995 - Lớp: AI79")
+# 8. THÔNG TIN NGƯỜI TẠO
+st.markdown("---")
+
+st.caption("Thực hiện bởi: Lê Thị Thảo Như")
+st.caption("MSSV: 044308001995")
+st.caption("Lớp: AI79")
